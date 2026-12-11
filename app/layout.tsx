@@ -1,7 +1,9 @@
+
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { GaleriaAutorButton } from "@/components/galeria-autor/GaleriaAutorButton";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,7 +38,11 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${inter.variable} ${playfair.variable}`}>
       <body className="bg-stone-50 text-stone-900 antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+        </Providers>
+
+        <GaleriaAutorButton />
       </body>
     </html>
   );
