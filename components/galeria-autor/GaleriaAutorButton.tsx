@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -7,10 +8,26 @@ export function GaleriaAutorButton() {
     <Link
       href="/galeria-de-autor"
       aria-label="Visitar Galería de Autor"
-      className="fixed bottom-6 right-6 z-[9999] flex items-center gap-3 rounded-full bg-amber-600 px-5 py-4 text-sm font-bold text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:bg-amber-700"
+      style={{
+        position: "fixed",
+        right: "24px",
+        bottom: "24px",
+        zIndex: 99999,
+        display: "flex",
+        alignItems: "center",
+        gap: "10px",
+        padding: "16px 22px",
+        borderRadius: "999px",
+        background: "#b45309",
+        color: "#ffffff",
+        fontSize: "15px",
+        fontWeight: 700,
+        textDecoration: "none",
+        boxShadow: "0 8px 30px rgba(0,0,0,.3)",
+      }}
     >
-      <span className="text-xl">🎨</span>
-      <span>Galería de Autor</span>
+      <span>🎨</span>
+      Galería de Autor
     </Link>
   );
 }
