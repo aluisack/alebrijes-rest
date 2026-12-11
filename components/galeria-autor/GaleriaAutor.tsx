@@ -93,6 +93,14 @@ export function GaleriaAutor() {
     const N = IMAGES.length;
     const SWAP_RADIUS = 3;
     const IMAGE_ASPECTS = [1, 1, 1, 1, 1, 1];
+    const FACE_NAMES = [
+  "DESCENT",
+  "REBELLION",
+  "MOO WALK",
+  "BAD ART",
+  "NO RULES",
+  "SUPER",
+];
 
     const STOPS = [
       { rx: 90, ry: 0 },
