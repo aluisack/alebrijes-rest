@@ -29,9 +29,11 @@ export default async function GaleriaPage() {
           Arte popular oaxaqueño
         </p>
         <h1 className="font-display text-4xl md:text-6xl text-stone-900 mb-4 leading-tight">
-          Criaturas del<br />
-          <span className="italic text-amber-700">Monte Sagrado</span>
-        </h1>
+  Criaturas del<br />
+  <span className="italic text-[#F36B16]">
+    Monte Sagrado
+  </span>
+</h1>
         <p className="text-stone-500 max-w-md mx-auto text-sm leading-relaxed">
           Cada alebrije es una pieza única tallada en copal por artesanos de
           San Martín Tilcajete y Arrazola, Oaxaca.
