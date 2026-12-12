@@ -1,10 +1,11 @@
+
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { DetalleAlebrije } from "@/components/galeria/DetalleAlebrije";
 import type { Metadata } from "next";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 async function getAlebrije(slug: string) {
@@ -26,8 +27,11 @@ async function getAlebrije(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const alebrije = await getAlebrije(params.slug);
+  const { slug } = await params;
+  const alebrije = await getAlebrije(slug);
+
   if (!alebrije) return {};
+
   return {
     title: `${alebrije.nombre} — Alebrije Oaxaqueño`,
     description: alebrije.descripcion,
@@ -38,7 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AlebrijevPage({ params }: Props) {
-  const alebrije = await getAlebrije(params.slug);
+  const { slug } = await params;
+  const alebrije = await getAlebrije(slug);
+
   if (!alebrije || !alebrije.publicado) notFound();
 
   return <DetalleAlebrije alebrije={alebrije} />;

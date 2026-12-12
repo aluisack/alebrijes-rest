@@ -18,6 +18,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://alebrijes.rest"),
   title: "Alebrijes | Arte Popular Oaxaqueño",
   description:
     "Galería de alebrijes originales de Oaxaca. Piezas únicas talladas en copal por artesanos de San Martín Tilcajete y Arrazola.",
