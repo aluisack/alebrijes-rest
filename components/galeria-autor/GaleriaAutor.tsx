@@ -1,54 +1,54 @@
-
+﻿
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./GaleriaAutor.module.css";
 
 const IMAGES = [
-  "https://assets.codepen.io/573855/demo-raw-01.webp",
-  "https://assets.codepen.io/573855/demo-raw-02.webp",
-  "https://assets.codepen.io/573855/demo-raw-03.webp",
-  "https://assets.codepen.io/573855/demo-raw-04.webp",
-  "https://assets.codepen.io/573855/demo-raw-05.webp",
-  "https://assets.codepen.io/573855/demo-raw-06.webp",
+  "/images/alebrijes/alebrije-01.jpg",
+  "/images/alebrijes/alebrije-02.jpg",
+  "/images/alebrijes/alebrije-03.jpg",
+  "/images/alebrijes/alebrije-04.jpg",
+  "/images/alebrijes/alebrije-05.jpg",
+  "/images/alebrijes/alebrije-06.png"
 ];
 
 const SCENES = [
   {
     label: "EL SABOR DE OAXACA",
-    tag: "Una experiencia entre arte y gastronomía",
+    tag: "Una experiencia entre arte y gastronomÃ­a",
     title: <>OAXACA<br />SE VIVE<br />CON LOS SENTIDOS</>,
-    text: "Imagina una mesa oaxaqueña, los aromas de nuestra cocina y, frente a ti, una obra llena de color. Bienvenido a un encuentro entre tradición, sabor y creatividad.",
+    text: "Imagina una mesa oaxaqueÃ±a, los aromas de nuestra cocina y, frente a ti, una obra llena de color. Bienvenido a un encuentro entre tradiciÃ³n, sabor y creatividad.",
   },
   {
     label: "EL ARTE DEL COPAL",
-    tag: "01 — Raíces y creatividad",
+    tag: "01 â€” RaÃ­ces y creatividad",
     title: <>CRIATURAS<br />DEL MONTE<br />SAGRADO</>,
-    text: "Los alebrijes nacen de la imaginación y del trabajo artesanal. Cada figura cuenta una historia y celebra la riqueza cultural de Oaxaca.",
+    text: "Los alebrijes nacen de la imaginaciÃ³n y del trabajo artesanal. Cada figura cuenta una historia y celebra la riqueza cultural de Oaxaca.",
   },
   {
-    label: "COCINA Y TRADICIÓN",
-    tag: "02 — Un encuentro de sabores",
+    label: "COCINA Y TRADICIÃ“N",
+    tag: "02 â€” Un encuentro de sabores",
     title: <>MOLE NEGRO<br />Y MAGIA</>,
-    text: "El arte también se disfruta alrededor de la mesa. Descubre la gastronomía oaxaqueña y los espacios que mantienen viva nuestra tradición.",
+    text: "El arte tambiÃ©n se disfruta alrededor de la mesa. Descubre la gastronomÃ­a oaxaqueÃ±a y los espacios que mantienen viva nuestra tradiciÃ³n.",
   },
   {
     label: "COLORES DE OAXACA",
-    tag: "03 — El lenguaje del color",
-    title: <>EL COLOR<br />TAMBIÉN<br />CUENTA HISTORIAS</>,
-    text: "Tonos intensos, formas inesperadas y criaturas fantásticas. Una celebración visual inspirada en la naturaleza y la imaginación.",
+    tag: "03 â€” El lenguaje del color",
+    title: <>EL COLOR<br />TAMBIÃ‰N<br />CUENTA HISTORIAS</>,
+    text: "Tonos intensos, formas inesperadas y criaturas fantÃ¡sticas. Una celebraciÃ³n visual inspirada en la naturaleza y la imaginaciÃ³n.",
   },
   {
     label: "UNA MESA LLENA DE MAGIA",
-    tag: "04 — Arte para contemplar",
+    tag: "04 â€” Arte para contemplar",
     title: <>ARTE QUE<br />TRANSFORMA<br />ESPACIOS</>,
-    text: "Imagina una pintura original acompañando tu restaurante, tu hogar o ese lugar especial. Cada obra puede convertirse en parte de tu historia.",
+    text: "Imagina una pintura original acompaÃ±ando tu restaurante, tu hogar o ese lugar especial. Cada obra puede convertirse en parte de tu historia.",
   },
   {
     label: "ADQUIERE UNA OBRA",
-    tag: "05 — Galería de autor",
+    tag: "05 â€” GalerÃ­a de autor",
     title: <>ENCUENTRA<br />TU OBRA<br />FAVORITA</>,
-    text: "Explora las piezas de autor y descubre cómo adquirir una obra. El arte oaxaqueño merece llegar a nuevos espacios y nuevas personas.",
+    text: "Explora las piezas de autor y descubre cÃ³mo adquirir una obra. El arte oaxaqueÃ±o merece llegar a nuevos espacios y nuevas personas.",
   },
 ];
 
@@ -263,7 +263,7 @@ export function GaleriaAutor() {
         <div
           className={styles.progress}
           role="progressbar"
-          aria-label="Progreso de la galería"
+          aria-label="Progreso de la galerÃ­a"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
@@ -276,7 +276,7 @@ export function GaleriaAutor() {
 
       <nav
         className={styles.dots}
-        aria-label="Navegación de escenas"
+        aria-label="NavegaciÃ³n de escenas"
       >
         {SCENES.map((scene, index) => (
           <a
@@ -305,7 +305,7 @@ export function GaleriaAutor() {
             : "Activar tema oscuro"
         }
       >
-        {theme === "dark" ? "☼" : "◐"}
+        {theme === "dark" ? "â˜¼" : "â—"}
       </button>
 
       <div className={styles.caption}>
@@ -344,11 +344,11 @@ export function GaleriaAutor() {
                     href={`#autor-${index + 1}`}
                     className={styles.next}
                   >
-                    Descubrir más →
+                    Descubrir mÃ¡s â†’
                   </a>
                 ) : (
                   <a href="/" className={styles.next}>
-                    Explorar las piezas →
+                    Explorar las piezas â†’
                   </a>
                 )}
               </div>
@@ -363,3 +363,4 @@ export function GaleriaAutor() {
     </main>
   );
 }
+
