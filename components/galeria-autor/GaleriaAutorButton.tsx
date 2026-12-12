@@ -5,113 +5,116 @@ import Link from "next/link";
 
 export function GaleriaAutorButton() {
   return (
-    <>
-      <Link
-        href="/galeria-de-autor"
-        aria-label="Visitar Galería de Autor"
-        className="alebrije-floating-button"
-      >
-        <span className="alebrije-button-icon" aria-hidden="true">
-          ✦
-        </span>
-        <span className="alebrije-button-text">
-          GALERÍA DE AUTOR
-        </span>
-        <span className="alebrije-button-arrow" aria-hidden="true">
-          ↗
-        </span>
-      </Link>
+    <Link
+      href="/galeria-de-autor"
+      aria-label="Visitar Galería de Autor"
+      className="alebrije-floating-button"
+    >
+      <span className="alebrije-button-icon">✺</span>
+      <span className="alebrije-button-label">
+        GALERÍA DE AUTOR
+      </span>
+      <span className="alebrije-button-arrow">↗</span>
 
-      <style jsx>{`
+      <style jsx global>{`
         .alebrije-floating-button {
-          position: fixed;
-          right: 24px;
-          bottom: 24px;
-          z-index: 99999;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 11px;
-          padding: 15px 21px;
-          border: 1px solid rgba(255, 210, 160, 0.55);
-          border-radius: 50px;
-          background: linear-gradient(135deg, #ff8a24, #f36b16 55%, #c94308);
-          color: #fff;
-          text-decoration: none;
-          font-family: Arial, sans-serif;
-          font-size: 12px;
-          font-weight: 900;
-          letter-spacing: 1.3px;
+          position: fixed !important;
+          right: 28px !important;
+          bottom: 28px !important;
+          top: auto !important;
+          left: auto !important;
+          z-index: 2147483647 !important;
+
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 12px !important;
+
+          width: auto !important;
+          min-height: 60px !important;
+          padding: 0 24px !important;
+
+          border: 2px solid #ffd18a !important;
+          border-radius: 50px !important;
+
+          background: linear-gradient(
+            135deg,
+            #ffbd45 0%,
+            #ff7a18 48%,
+            #d9470b 100%
+          ) !important;
+
+          color: #fff !important;
+          text-decoration: none !important;
+          font-family: Arial, sans-serif !important;
+          font-size: 12px !important;
+          font-weight: 900 !important;
+          letter-spacing: 1.5px !important;
+
           box-shadow:
-            0 8px 25px rgba(243, 107, 22, 0.35),
-            0 0 18px rgba(243, 107, 22, 0.25);
-          transition:
-            transform 0.3s ease,
-            box-shadow 0.3s ease,
-            filter 0.3s ease;
+            0 0 0 5px rgba(255, 133, 24, 0.12),
+            0 8px 25px rgba(220, 76, 0, 0.4),
+            0 0 35px rgba(255, 145, 30, 0.35) !important;
+
           animation: alebrijeFloat 3s ease-in-out infinite;
+          isolation: isolate;
+          transition: box-shadow 0.3s ease, filter 0.3s ease !important;
         }
 
         .alebrije-floating-button:hover {
-          transform: translateY(-6px) scale(1.04);
           filter: brightness(1.12);
           box-shadow:
-            0 12px 35px rgba(243, 107, 22, 0.5),
-            0 0 30px rgba(255, 138, 36, 0.55);
-        }
-
-        .alebrije-floating-button:focus-visible {
-          outline: 3px solid #fff;
-          outline-offset: 5px;
+            0 0 0 7px rgba(255, 133, 24, 0.16),
+            0 12px 35px rgba(220, 76, 0, 0.55),
+            0 0 45px rgba(255, 145, 30, 0.55) !important;
         }
 
         .alebrije-button-icon {
-          font-size: 21px;
-          animation: alebrijeSpin 7s linear infinite;
+          font-size: 27px;
+          line-height: 1;
+          animation: alebrijeSpin 9s linear infinite;
         }
 
         .alebrije-button-arrow {
-          font-size: 17px;
+          font-size: 21px;
           transition: transform 0.3s ease;
         }
 
         .alebrije-floating-button:hover .alebrije-button-arrow {
-          transform: translate(3px, -3px);
+          transform: translate(4px, -4px);
         }
 
         @keyframes alebrijeFloat {
-          0%, 100% {
-            translate: 0 0;
-          }
-          50% {
-            translate: 0 -5px;
-          }
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-7px); }
         }
 
         @keyframes alebrijeSpin {
-          to {
-            transform: rotate(360deg);
-          }
+          to { transform: rotate(360deg); }
         }
 
         @media (max-width: 600px) {
           .alebrije-floating-button {
-            right: 14px;
-            bottom: 14px;
-            padding: 13px 16px;
-            gap: 8px;
-            font-size: 10px;
+            right: 15px !important;
+            bottom: 15px !important;
+            min-height: 54px !important;
+            padding: 0 17px !important;
+            gap: 9px !important;
+            font-size: 10px !important;
+          }
+
+          .alebrije-button-icon {
+            font-size: 23px;
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
           .alebrije-floating-button,
           .alebrije-button-icon {
-            animation: none;
-            transition: none;
+            animation: none !important;
           }
         }
       `}</style>
-    </>
+    </Link>
   );
 }
