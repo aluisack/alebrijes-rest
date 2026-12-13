@@ -1,9 +1,16 @@
 
 "use client";
+import { usePathname } from "next/navigation";
 
 import Link from "next/link";
 
 export function GaleriaAutorButton() {
+  const pathname = usePathname();
+
+  if (pathname === "/galeria-de-autor") {
+    return null;
+  }
+
   return (
     <Link
       href="/galeria-de-autor"

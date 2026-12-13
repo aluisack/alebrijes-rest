@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -64,13 +64,33 @@ const STOPS = [
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-export function GaleriaAutor() {
+type ObraAutor = {
+  id: string;
+  nombre: string;
+  slug: string;
+  descripcion: string;
+  imagenUrl: string;
+  precio: string;
+};
+
+type GaleriaAutorProps = {
+  obras: ObraAutor[];
+};
+
+export function GaleriaAutor({ obras }: GaleriaAutorProps) {
   const rootRef = useRef<HTMLElement>(null);
   const cubeRef = useRef<HTMLDivElement>(null);
 
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(0);
+  const [obraSeleccionada, setObraSeleccionada] = useState<ObraAutor | null>(null);
+  const [nombreComprador, setNombreComprador] = useState("");
+  const [emailComprador, setEmailComprador] = useState("");
+  const [telefonoComprador, setTelefonoComprador] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [mensajeApartado, setMensajeApartado] = useState("");
+  const [errorApartado, setErrorApartado] = useState("");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -224,6 +244,52 @@ export function GaleriaAutor() {
     };
   }, []);
 
+
+const solicitarApartado = async () => {
+  if (!obraSeleccionada || enviando) return;
+
+  setEnviando(true);
+  setErrorApartado("");
+  setMensajeApartado("");
+
+  try {
+    const response = await fetch("/api/galeria-de-autor/apartados", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        obraId: obraSeleccionada.id,
+        nombreComprador,
+        email: emailComprador,
+        telefono: telefonoComprador,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "No pudimos registrar el apartado.");
+    }
+
+    setMensajeApartado(
+      `¡Solicitud registrada! Anticipo pendiente: ${new Intl.NumberFormat(
+        "es-MX",
+        { style: "currency", currency: "MXN" }
+      ).format(Number(data.apartado.anticipo))}. Tu folio es ${data.apartado.id}.`
+    );
+
+    setObraSeleccionada(null);
+    setNombreComprador("");
+    setEmailComprador("");
+    setTelefonoComprador("");
+  } catch (error) {
+    setErrorApartado(
+      error instanceof Error ? error.message : "Error inesperado."
+    );
+  } finally {
+    setEnviando(false);
+  }
+};
+
   return (
     <main
       ref={rootRef}
@@ -353,9 +419,220 @@ export function GaleriaAutor() {
                 )}
               </div>
             </article>
+
+            {index === SCENES.length - 1 && (
+              <div className={styles.collection}>
+                <div className={styles.collectionHeading}>
+                  <p className={styles.tag}>COLECCIÓN EXCLUSIVA</p>
+                  <h2>OBRAS DE AUTOR</h2>
+                  <p>Arte inspirado en Oaxaca, creado para llevar color y tradición a nuevos espacios.</p>
+                </div>
+
+                <div className={styles.collectionGrid}>
+                  {obras.map((obra) => {
+                    const totalCentavos = Math.round(Number(obra.precio) * 100);
+                    const anticipoCentavos = Math.round(totalCentavos * 30 / 100);
+                    const saldoCentavos = totalCentavos - anticipoCentavos;
+
+                    const moneda = (centavos: number) =>
+                      new Intl.NumberFormat("es-MX", {
+                        style: "currency",
+                        currency: "MXN",
+                      }).format(centavos / 100);
+
+                    return (
+                      <article className={styles.workCard} key={obra.id}>
+                        <img
+                          className={styles.workImage}
+                          src={obra.imagenUrl}
+                          alt={obra.nombre}
+                          loading="lazy"
+                        />
+
+                        <div className={styles.workInfo}>
+                          <h3>{obra.nombre}</h3>
+                          <p className={styles.workDescription}>
+                            {obra.descripcion}
+                          </p>
+
+                          <p className={styles.workPrice}>
+                            {moneda(totalCentavos)}
+                          </p>
+
+                          <div className={styles.paymentDetails}>
+                            <p>
+                              Anticipo del 30%:
+                              <strong>{moneda(anticipoCentavos)}</strong>
+                            </p>
+                            <p>
+                              Saldo del 70%:
+                              <strong>{moneda(saldoCentavos)}</strong>
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            className={styles.reserveButton}
+                            onClick={() => {
+                              setObraSeleccionada(obra);
+                              setMensajeApartado("");
+                              setErrorApartado("");
+                            }}
+                          >
+                            Apartar esta obra
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
           </section>
         ))}
       </div>
+
+      {mensajeApartado && (
+        <div className={styles.reservationNotice} role="status">
+          <p>{mensajeApartado}</p>
+          <button type="button" onClick={() => setMensajeApartado("")} aria-label="Cerrar aviso">
+            ×
+          </button>
+        </div>
+      )}
+
+      {obraSeleccionada && (
+        <div
+          className={styles.modalBackdrop}
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !enviando) {
+              setObraSeleccionada(null);
+            }
+          }}
+        >
+          <section
+            className={styles.reservationModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reservation-title"
+          >
+            <button
+              type="button"
+              className={styles.modalClose}
+              onClick={() => !enviando && setObraSeleccionada(null)}
+              aria-label="Cerrar formulario"
+              disabled={enviando}
+            >
+              ×
+            </button>
+
+            <p className={styles.tag}>SOLICITUD DE APARTADO</p>
+            <h2 id="reservation-title">Aparta tu obra</h2>
+            <p className={styles.modalWorkName}>{obraSeleccionada.nombre}</p>
+
+            <div className={styles.modalPayment}>
+              <p>
+                Precio total:
+                <strong>
+                  {new Intl.NumberFormat("es-MX", {
+                    style: "currency",
+                    currency: "MXN",
+                  }).format(Number(obraSeleccionada.precio))}
+                </strong>
+              </p>
+              <p>
+                Anticipo del 30%:
+                <strong>
+                  {new Intl.NumberFormat("es-MX", {
+                    style: "currency",
+                    currency: "MXN",
+                  }).format(
+                    Math.round(Number(obraSeleccionada.precio) * 100 * 0.3) / 100
+                  )}
+                </strong>
+              </p>
+              <p>
+                Saldo del 70%:
+                <strong>
+                  {new Intl.NumberFormat("es-MX", {
+                    style: "currency",
+                    currency: "MXN",
+                  }).format(
+                    Number(obraSeleccionada.precio) -
+                      Math.round(Number(obraSeleccionada.precio) * 100 * 0.3) / 100
+                  )}
+                </strong>
+              </p>
+            </div>
+
+            <form
+              className={styles.reservationForm}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void solicitarApartado();
+              }}
+            >
+              <label>
+                Nombre completo
+                <input
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  value={nombreComprador}
+                  onChange={(event) => setNombreComprador(event.target.value)}
+                  placeholder="Tu nombre"
+                />
+              </label>
+
+              <label>
+                Correo electrónico
+                <input
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  value={emailComprador}
+                  onChange={(event) => setEmailComprador(event.target.value)}
+                  placeholder="tucorreo@ejemplo.com"
+                />
+              </label>
+
+              <label>
+                WhatsApp
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  value={telefonoComprador}
+                  onChange={(event) => setTelefonoComprador(event.target.value)}
+                  placeholder="Tu número de contacto"
+                />
+              </label>
+
+              {errorApartado && (
+                <p className={styles.formError} role="alert">{errorApartado}</p>
+              )}
+
+              <button
+                type="submit"
+                className={styles.reserveButton}
+                disabled={enviando}
+              >
+                {enviando ? "Registrando solicitud..." : "Confirmar solicitud de apartado"}
+              </button>
+
+              <p className={styles.paymentDisclaimer}>
+                Esta solicitud no realiza ningún cobro. El apartado quedará pendiente
+                de pago y recibirás las instrucciones para cubrir el anticipo.
+              </p>
+            </form>
+          </section>
+        </div>
+      )}
 
       <a href="/" className={styles.home}>
         ALEBRIJES<span>.REST</span>
