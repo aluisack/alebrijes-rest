@@ -10,7 +10,7 @@ const IMAGES = [
   "/images/alebrijes/alebrije-03.jpg",
   "/images/alebrijes/alebrije-04.jpg",
   "/images/alebrijes/alebrije-05.jpg",
-  "/images/alebrijes/alebrije-06.jpg"
+  "/images/alebrijes/alebrije-06.png"
 ];
 
 const SCENES = [
