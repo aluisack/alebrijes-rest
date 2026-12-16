@@ -10,7 +10,7 @@ const IMAGES = [
   "/images/alebrijes/alebrije-03.jpg",
   "/images/alebrijes/alebrije-04.jpg",
   "/images/alebrijes/alebrije-05.jpg",
-  "/images/alebrijes/alebrije-06.png"
+  "/images/alebrijes/alebrije-06.jpg"
 ];
 
 const SCENES = [
@@ -91,6 +91,7 @@ export function GaleriaAutor({ obras }: GaleriaAutorProps) {
   const [enviando, setEnviando] = useState(false);
   const [mensajeApartado, setMensajeApartado] = useState("");
   const [errorApartado, setErrorApartado] = useState("");
+  const [paymentUrl, setPaymentUrl] = useState("");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -269,9 +270,26 @@ const solicitarApartado = async () => {
     if (!response.ok) {
       throw new Error(data.error || "No pudimos registrar el apartado.");
     }
+setPaymentUrl("");
+
+const paymentResponse = await fetch(
+  `/api/galeria-de-autor/apartados/${data.apartado.id}/payment-link`,
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${data.apartado.checkoutToken}`,
+    },
+  }
+);
+
+const paymentData = await paymentResponse.json();
+
+if (paymentResponse.ok && paymentData.paymentUrl) {
+  setPaymentUrl(paymentData.paymentUrl);
+}
 
     setMensajeApartado(
-      `¡Solicitud registrada! Anticipo pendiente: ${new Intl.NumberFormat(
+      `Â¡Solicitud registrada! Anticipo pendiente: ${new Intl.NumberFormat(
         "es-MX",
         { style: "currency", currency: "MXN" }
       ).format(Number(data.apartado.anticipo))}. Tu folio es ${data.apartado.id}.`
@@ -423,9 +441,9 @@ const solicitarApartado = async () => {
             {index === SCENES.length - 1 && (
               <div className={styles.collection}>
                 <div className={styles.collectionHeading}>
-                  <p className={styles.tag}>COLECCIÓN EXCLUSIVA</p>
+                  <p className={styles.tag}>COLECCIÃ“N EXCLUSIVA</p>
                   <h2>OBRAS DE AUTOR</h2>
-                  <p>Arte inspirado en Oaxaca, creado para llevar color y tradición a nuevos espacios.</p>
+                  <p>Arte inspirado en Oaxaca, creado para llevar color y tradiciÃ³n a nuevos espacios.</p>
                 </div>
 
                 <div className={styles.collectionGrid}>
@@ -589,7 +607,7 @@ const solicitarApartado = async () => {
               </label>
 
               <label>
-                Correo electrónico
+                Correo electrÃ³nico
                 <input
                   type="email"
                   autoComplete="email"
@@ -609,7 +627,7 @@ const solicitarApartado = async () => {
                   maxLength={30}
                   value={telefonoComprador}
                   onChange={(event) => setTelefonoComprador(event.target.value)}
-                  placeholder="Tu número de contacto"
+                  placeholder="Tu nÃºmero de contacto"
                 />
               </label>
 
@@ -626,8 +644,8 @@ const solicitarApartado = async () => {
               </button>
 
               <p className={styles.paymentDisclaimer}>
-                Esta solicitud no realiza ningún cobro. El apartado quedará pendiente
-                de pago y recibirás las instrucciones para cubrir el anticipo.
+                Esta solicitud no realiza ningÃºn cobro. El apartado quedarÃ¡ pendiente
+                de pago y recibirÃ¡s las instrucciones para cubrir el anticipo.
               </p>
             </form>
           </section>
@@ -640,4 +658,3 @@ const solicitarApartado = async () => {
     </main>
   );
 }
-

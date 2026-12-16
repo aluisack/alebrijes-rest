@@ -1,0 +1,287 @@
+﻿diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index 4cfb117..4861d2e 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -3,103 +3,82 @@ generator client {
+ }
+ 
+ datasource db {
+-  provider = "postgresql"
+-  url      = env("DATABASE_URL")
+-}
+-
+-enum Rol {
+-  ARTESANO
+-  PROMOTOR
+-  ADMIN
+-}
+-
+-enum EstadoAlebrije {
+-  DISPONIBLE
+-  APARTADO
+-  VENDIDO
+-}
+-
+-enum EstadoCatalogo {
+-  PROPUESTO
+-  APROBADO
+-  RECHAZADO
+-}
+-
+-enum EstadoApartado {
+-  PENDIENTE
+-  CONFIRMADO
+-  CANCELADO
++  provider  = "postgresql"
++  url       = env("DATABASE_URL")
++  directUrl = env("DIRECT_URL")
+ }
+ 
+ model User {
+-  id            String    @id @default(cuid())
+-  name          String?
+-  email         String?   @unique
+-  emailVerified DateTime?
+-  image         String?
+-  rol           Rol       @default(ARTESANO)
++  id            String     @id @default(cuid())
++  email         String     @unique
++  name          String     @map("nombre")
++  rol           Rol        @default(ARTESANO)
++  image         String?    @map("avatarUrl")
+   whatsapp      String?
+   bio           String?
+   localidad     String?
+-  createdAt     DateTime  @default(now())
+-  updatedAt     DateTime  @updatedAt
++  createdAt     DateTime   @default(now())
++  updatedAt     DateTime   @updatedAt
++  emailVerified DateTime?
++  accounts      Account[]
++  alebrijes     Alebrije[]
++  locales       Local[]
++  sessions      Session[]
+ 
+-  accounts  Account[]
+-  sessions  Session[]
+-  alebrijes Alebrije[]
+-  locales   Local[]
++  @@map("usuarios")
+ }
+ 
+ model Alebrije {
+-  id          String         @id @default(cuid())
+-  artesanoId  String
+-  nombre      String
+-  slug        String         @unique
+-  descripcion String
+-  tecnica     String
+-  animales    String[]
+-  dimensiones String
+-  precio      Decimal        @db.Decimal(10, 2)
+-  estado      EstadoAlebrije @default(DISPONIBLE)
+-  publicado   Boolean        @default(false)
+-  createdAt   DateTime       @default(now())
+-  updatedAt   DateTime       @updatedAt
+-
++  id            String         @id @default(cuid())
++  artesanoId    String
++  nombre        String
++  slug          String         @unique
++  descripcion   String
++  tecnica       String
++  animales      String[]
++  dimensiones   String
++  precio        Decimal        @db.Decimal(10, 2)
++  estado        EstadoAlebrije @default(DISPONIBLE)
++  publicado     Boolean        @default(false)
++  createdAt     DateTime       @default(now())
++  updatedAt     DateTime       @updatedAt
+   artesano      User           @relation(fields: [artesanoId], references: [id])
+-  fotos         FotoAlebrije[]
+-  catalogoItems CatalogoItem[]
+   apartados     Apartado[]
++  catalogoItems CatalogoItem[]
++  fotos         FotoAlebrije[]
+ 
+   @@index([artesanoId])
+   @@index([estado])
++  @@map("alebrijes")
+ }
+ 
+ model FotoAlebrije {
+-  id          String  @id @default(cuid())
++  id          String   @id @default(cuid())
+   alebrijeId  String
+   url         String
+   urlThumb    String
+-  esPrincipal Boolean @default(false)
+-  orden       Int     @default(0)
+-
+-  alebrije Alebrije @relation(fields: [alebrijeId], references: [id], onDelete: Cascade)
++  esPrincipal Boolean  @default(false)
++  orden       Int      @default(0)
++  alebrije    Alebrije @relation(fields: [alebrijeId], references: [id], onDelete: Cascade)
+ 
+   @@index([alebrijeId])
++  @@map("fotos_alebrije")
+ }
+ 
+ model Local {
+-  id         String   @id @default(cuid())
++  id         String         @id @default(cuid())
+   promotorId String
+   nombre     String
+-  slug       String   @unique
++  slug       String         @unique
+   tipo       String
+   direccion  String?
+   qrCodeUrl  String?
+-  createdAt  DateTime @default(now())
++  createdAt  DateTime       @default(now())
++  apartados  Apartado[]
++  catalogo   CatalogoItem[]
++  promotor   User           @relation(fields: [promotorId], references: [id])
+ 
+-  promotor  User           @relation(fields: [promotorId], references: [id])
+-  catalogo  CatalogoItem[]
+-  apartados Apartado[]
++  @@map("locales")
+ }
+ 
+ model CatalogoItem {
+@@ -110,11 +89,11 @@ model CatalogoItem {
+   orden      Int            @default(0)
+   destacado  Boolean        @default(false)
+   creadoEn   DateTime       @default(now())
+-
+-  local    Local    @relation(fields: [localId], references: [id])
+-  alebrije Alebrije @relation(fields: [alebrijeId], references: [id])
++  alebrije   Alebrije       @relation(fields: [alebrijeId], references: [id])
++  local      Local          @relation(fields: [localId], references: [id])
+ 
+   @@unique([localId, alebrijeId])
++  @@map("catalogo_items")
+ }
+ 
+ model Apartado {
+@@ -126,9 +105,10 @@ model Apartado {
+   mensaje         String?
+   estado          EstadoApartado @default(PENDIENTE)
+   createdAt       DateTime       @default(now())
++  alebrije        Alebrije       @relation(fields: [alebrijeId], references: [id])
++  local           Local?         @relation(fields: [localId], references: [id])
+ 
+-  alebrije Alebrije @relation(fields: [alebrijeId], references: [id])
+-  local    Local?   @relation(fields: [localId], references: [id])
++  @@map("apartados")
+ }
+ 
+ model Account {
+@@ -137,17 +117,17 @@ model Account {
+   type              String
+   provider          String
+   providerAccountId String
+-  refresh_token     String? @db.Text
+-  access_token      String? @db.Text
++  refresh_token     String?
++  access_token      String?
+   expires_at        Int?
+   token_type        String?
+   scope             String?
+-  id_token          String? @db.Text
++  id_token          String?
+   session_state     String?
+-
+-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
++  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+   @@unique([provider, providerAccountId])
++  @@map("accounts")
+ }
+ 
+ model Session {
+@@ -155,8 +135,9 @@ model Session {
+   sessionToken String   @unique
+   userId       String
+   expires      DateTime
++  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
++  @@map("sessions")
+ }
+ 
+ model VerificationToken {
+@@ -165,4 +146,72 @@ model VerificationToken {
+   expires    DateTime
+ 
+   @@unique([identifier, token])
++  @@map("verification_tokens")
++}
++
++model ObraAutor {
++  id          String          @id @default(cuid())
++  nombre      String
++  slug        String          @unique
++  descripcion String
++  imagenUrl   String
++  precio      Decimal         @db.Decimal(10, 2)
++  activa      Boolean         @default(true)
++  createdAt   DateTime        @default(now())
++  updatedAt   DateTime        @updatedAt
++  apartados   ApartadoAutor[]
++}
++
++model ApartadoAutor {
++  id               String              @id @default(cuid())
++  obraId           String
++  nombreComprador  String
++  email            String
++  telefono         String?
++  precioTotal      Decimal             @db.Decimal(10, 2)
++  anticipo         Decimal             @db.Decimal(10, 2)
++  saldo            Decimal             @db.Decimal(10, 2)
++  estado           EstadoApartadoAutor @default(PENDIENTE_PAGO)
++  peyPaymentLinkId String?             @unique
++  peyTransactionId String?             @unique
++  paymentUrl       String?
++  paidAt           DateTime?
++  createdAt        DateTime            @default(now())
++  updatedAt        DateTime            @updatedAt
++  obra             ObraAutor           @relation(fields: [obraId], references: [id])
++
++  @@index([obraId])
++  @@index([email])
++  @@index([estado])
++}
++
++enum Rol {
++  ARTESANO
++  PROMOTOR
++  ADMIN
++}
++
++enum EstadoAlebrije {
++  DISPONIBLE
++  APARTADO
++  VENDIDO
++}
++
++enum EstadoCatalogo {
++  PROPUESTO
++  APROBADO
++  RECHAZADO
++}
++
++enum EstadoApartado {
++  PENDIENTE
++  CONFIRMADO
++  CANCELADO
++}
++
++enum EstadoApartadoAutor {
++  PENDIENTE_PAGO
++  ANTICIPO_PAGADO
++  CANCELADO
++  COMPLETADO
+ }

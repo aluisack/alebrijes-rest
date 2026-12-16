@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { createCheckoutToken } from "@/lib/apartado-checkout";
 
 export const runtime = "nodejs";
 
@@ -36,6 +37,15 @@ export async function POST(request: NextRequest) {
   const { obraId, nombreComprador, email, telefono } = parsed.data;
 
   try {
+const checkoutSecret = process.env.APARTADO_CHECKOUT_SECRET;
+
+if (!checkoutSecret || checkoutSecret.length < 32) {
+  console.error("APARTADO_CHECKOUT_SECRET no configurada o inválida.");
+  return NextResponse.json(
+    { error: "El sistema de apartados no está configurado correctamente." },
+    { status: 503 }
+  );
+}
     const obra = await prisma.obraAutor.findFirst({
       where: { id: obraId, activa: true },
       select: { id: true, nombre: true, precio: true },
@@ -86,6 +96,7 @@ export async function POST(request: NextRequest) {
         createdAt: true,
       },
     });
+        const checkoutToken = createCheckoutToken(apartado.id);
 
     return NextResponse.json(
       {
@@ -98,6 +109,7 @@ export async function POST(request: NextRequest) {
           saldo: apartado.saldo.toString(),
           estado: apartado.estado,
           createdAt: apartado.createdAt.toISOString(),
+	  checkoutToken,
         },
         mensaje:
           "Tu solicitud quedó registrada y está pendiente de pago. Esta operación no realizó ningún cobro.",

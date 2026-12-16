@@ -31,6 +31,32 @@ const payloadSchema = z.object({
 const toCentavos = (amount: number) =>
   Math.round(amount * 100);
 
+async function guardarIncidenciaPago({
+  webhookId,
+  event,
+  motivo,
+}: {
+  webhookId: string;
+  event: z.infer<typeof payloadSchema>;
+  motivo: string;
+}) {
+  const apartado = await prisma.apartadoAutor.findUnique({
+    where: { id: event.clientReferenceId },
+    select: { id: true },
+  });
+
+  await prisma.incidenciaPagoPey.upsert({
+    where: { webhookId },
+    create: {
+      webhookId,
+      apartadoId: apartado?.id ?? null,
+      paymentLinkId: event.paymentLinkId,
+      motivo,
+      payload: event as unknown as Prisma.InputJsonValue,
+    },
+    update: {},
+  });
+}
 export async function POST(req: NextRequest) {
   const secret = process.env.PEY_WEBHOOK_SECRET;
 
@@ -94,17 +120,32 @@ export async function POST(req: NextRequest) {
   }
 
   if (event.transactions.length !== 1) {
-    console.error(
-      "Pago requiere revisión manual:",
-      event.clientReferenceId
-    );
+  console.error(
+    "Pago requiere revisión manual:",
+    event.clientReferenceId
+  );
 
-    return NextResponse.json({
-      received: true,
-      updated: false,
-      reason: "Pago requiere revisión manual",
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo: `Se recibieron ${event.transactions.length} transacciones; se requiere revisión manual.`,
     });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
+
+    return NextResponse.json(
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
+    );
   }
+
+  return NextResponse.json({
+    received: true,
+    updated: false,
+    reason: "Pago requiere revisión manual",
+  });
+}
 
   const transaction = event.transactions[0];
 
@@ -120,25 +161,41 @@ export async function POST(req: NextRequest) {
   );
   const totalCentavos = toCentavos(transaction.amount);
 
-  if (
-    ![
-      baseCentavos,
-      tipCentavos,
-      feeCentavos,
-      totalCentavos,
-    ].every(Number.isSafeInteger) ||
-    totalCentavos !== baseCentavos + tipCentavos + feeCentavos
-  ) {
-    console.error(
-      "Desglose del importe no coincide:",
-      event.clientReferenceId
-    );
+ if (
+  ![
+    baseCentavos,
+    tipCentavos,
+    feeCentavos,
+    totalCentavos,
+  ].every(Number.isSafeInteger) ||
+  totalCentavos !== baseCentavos + tipCentavos + feeCentavos
+) {
+  console.error(
+    "Desglose del importe no coincide:",
+    event.clientReferenceId
+  );
+
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo: "El importe total no coincide con la suma de base, propina y comisión.",
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
 
     return NextResponse.json(
-      { error: "El desglose del importe no coincide" },
-      { status: 409 }
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
     );
   }
+
+  return NextResponse.json(
+    { error: "El desglose del importe requiere revisión manual." },
+    { status: 409 }
+  );
+}
+
 
   try {
     const apartado = await prisma.apartadoAutor.findUnique({
@@ -148,55 +205,144 @@ export async function POST(req: NextRequest) {
         anticipo: true,
         estado: true,
         peyPaymentLinkId: true,
+        peyTransactionId: true,
       },
     });
 
     if (!apartado) {
-      console.error("Apartado no encontrado:", event.clientReferenceId);
-      return NextResponse.json(
-        { error: "Apartado no encontrado" },
-        { status: 404 }
-      );
-    }
+  console.error("Apartado no encontrado:", event.clientReferenceId);
 
-    if (apartado.peyPaymentLinkId !== event.paymentLinkId) {
-      console.error("Payment link no coincide:", apartado.id);
-      return NextResponse.json(
-        { error: "El link no corresponde al apartado" },
-        { status: 409 }
-      );
-    }
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo: "El apartado indicado por Pey no existe en la base de datos.",
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
+
+    return NextResponse.json(
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json(
+    { error: "Apartado no encontrado; pago requiere revisión manual." },
+    { status: 409 }
+  );
+}
+if (apartado.peyPaymentLinkId !== event.paymentLinkId) {
+  console.error("Payment link no coincide:", apartado.id);
+
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo: "El enlace de pago recibido no corresponde al apartado.",
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
+
+    return NextResponse.json(
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json(
+    { error: "El enlace de pago requiere revisión manual." },
+    { status: 409 }
+  );
+}
 
     const anticipoCentavos = toCentavos(
       Number(apartado.anticipo.toString())
     );
 
-    if (
-      !Number.isSafeInteger(anticipoCentavos) ||
-      baseCentavos !== anticipoCentavos
-    ) {
-      console.error("Importe del anticipo no coincide:", apartado.id);
-      return NextResponse.json(
-        { error: "El importe recibido no coincide con el anticipo" },
-        { status: 409 }
-      );
-    }
+ if (
+  !Number.isSafeInteger(anticipoCentavos) ||
+  baseCentavos !== anticipoCentavos
+) {
+  console.error("Importe del anticipo no coincide:", apartado.id);
 
-    if (apartado.estado === "ANTICIPO_PAGADO") {
-      return NextResponse.json({
-        received: true,
-        updated: false,
-        duplicate: true,
-      });
-    }
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo: "El importe base recibido no coincide con el anticipo registrado.",
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
 
+    return NextResponse.json(
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json(
+    { error: "El importe recibido requiere revisión manual." },
+    { status: 409 }
+  );
+}
+
+
+ if (apartado.estado === "ANTICIPO_PAGADO") {
+  if (apartado.peyTransactionId === transaction.transactionId) {
+    return NextResponse.json({
+      received: true,
+      updated: false,
+      duplicate: true,
+    });
+  }
+
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo:
+        "El apartado ya tiene un anticipo confirmado con otro identificador de transacción.",
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
+    return NextResponse.json(
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json(
+    {
+      received: true,
+      updated: false,
+      reason: "El apartado ya tiene otra transacción confirmada; requiere revisión manual.",
+    },
+    { status: 409 }
+  );
+}
     if (apartado.estado !== "PENDIENTE_PAGO") {
-      return NextResponse.json({
-        received: true,
-        updated: false,
-        reason: "El apartado ya no está pendiente",
-      });
-    }
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo: `El apartado tiene estado ${apartado.estado}; no está pendiente de pago.`,
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
+
+    return NextResponse.json(
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json({
+    received: true,
+    updated: false,
+    reason: "El apartado requiere revisión manual",
+  });
+}
 
     const existingTransaction =
       await prisma.apartadoAutor.findFirst({
@@ -206,12 +352,30 @@ export async function POST(req: NextRequest) {
         select: { id: true },
       });
 
-    if (existingTransaction) {
-      return NextResponse.json({
-        received: true,
-        updated: false,
-        duplicate: true,
+       if (existingTransaction) {
+      if (existingTransaction.id === apartado.id) {
+        return NextResponse.json({
+          received: true,
+          updated: false,
+          duplicate: true,
+        });
+      }
+
+      await guardarIncidenciaPago({
+        webhookId: headers["webhook-id"],
+        event,
+        motivo:
+          "El identificador de transacción ya está asociado a otro apartado.",
       });
+
+      return NextResponse.json(
+        {
+          received: true,
+          updated: false,
+          reason: "La transacción requiere revisión manual.",
+        },
+        { status: 409 }
+      );
     }
 
     const result = await prisma.apartadoAutor.updateMany({
@@ -229,12 +393,27 @@ export async function POST(req: NextRequest) {
     });
 
     if (result.count !== 1) {
-      return NextResponse.json({
-        received: true,
-        updated: false,
-        reason: "El apartado cambió durante el procesamiento",
-      });
-    }
+  try {
+    await guardarIncidenciaPago({
+      webhookId: headers["webhook-id"],
+      event,
+      motivo: "El apartado cambió durante el procesamiento y no se pudo confirmar el anticipo.",
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la incidencia:", error);
+
+    return NextResponse.json(
+      { error: "No se pudo registrar la incidencia del pago." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json({
+    received: true,
+    updated: false,
+    reason: "El apartado requiere revisión manual",
+  });
+}
 
     console.info("Anticipo confirmado:", apartado.id);
 
@@ -243,15 +422,57 @@ export async function POST(req: NextRequest) {
       updated: true,
     });
   } catch (error) {
-    if (
+       if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      return NextResponse.json({
-        received: true,
-        updated: false,
-        duplicate: true,
+      const transactionOwner = await prisma.apartadoAutor.findFirst({
+        where: {
+          peyTransactionId: event.transactions[0]?.transactionId,
+        },
+        select: { id: true },
       });
+
+      if (transactionOwner?.id === event.clientReferenceId) {
+        return NextResponse.json({
+          received: true,
+          updated: false,
+          duplicate: true,
+        });
+      }
+
+      if (transactionOwner) {
+        try {
+          await guardarIncidenciaPago({
+            webhookId: headers["webhook-id"],
+            event,
+            motivo:
+              "El identificador de transacción ya está asociado a otro apartado.",
+          });
+        } catch (incidentError) {
+          console.error("No se pudo guardar la incidencia:", incidentError);
+
+          return NextResponse.json(
+            { error: "No se pudo registrar la incidencia del pago." },
+            { status: 500 }
+          );
+        }
+
+        return NextResponse.json(
+          {
+            received: true,
+            updated: false,
+            reason: "La transacción requiere revisión manual.",
+          },
+          { status: 409 }
+        );
+      }
+
+      console.error("Conflicto de unicidad no identificado:", error);
+      return NextResponse.json(
+        { error: "Conflicto de datos al procesar el pago." },
+        { status: 500 }
+      );
     }
 
     console.error("Error procesando webhook de Pey:", error);

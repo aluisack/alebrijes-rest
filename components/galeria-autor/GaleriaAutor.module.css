@@ -744,3 +744,21 @@
     width: calc(100vw - 1.5rem);
   }
 }
+.paymentButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  background: #c17f3a;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.paymentButton:hover {
+  background: #a96324;
+  transform: translateY(-2px);
+}

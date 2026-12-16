@@ -175,10 +175,13 @@ model ApartadoAutor {
   peyPaymentLinkId String?             @unique
   peyTransactionId String?             @unique
   paymentUrl       String?
+  paymentLinkLockToken      String?
+  paymentLinkLockExpiresAt DateTime?
   paidAt           DateTime?
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   obra             ObraAutor           @relation(fields: [obraId], references: [id])
+  incidenciasPago    IncidenciaPagoPey[]
 
   @@index([obraId])
   @@index([email])
@@ -214,4 +217,29 @@ enum EstadoApartadoAutor {
   ANTICIPO_PAGADO
   CANCELADO
   COMPLETADO
+}
+
+model IncidenciaPagoPey {
+  id          String                 @id @default(cuid())
+  webhookId   String                 @unique
+  apartadoId  String?
+  paymentLinkId String?
+  motivo      String
+  payload     Json
+  estado      EstadoIncidenciaPago   @default(PENDIENTE)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  resueltaAt  DateTime?
+
+     apartado     ApartadoAutor? @relation(fields: [apartadoId], references: [id], onDelete: SetNull)
+
+  @@index([apartadoId])
+  @@index([estado])
+  @@index([paymentLinkId])
+}
+
+enum EstadoIncidenciaPago {
+  PENDIENTE
+  EN_REVISION
+  RESUELTA
 }
