@@ -516,19 +516,25 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
     <p>{mensajeApartado}</p>
 
     {paymentUrl ? (
-      <a
-        href={paymentUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.reserveButton}
-      >
-        Continuar al pago con Pey
-      </a>
-    ) : (
-      <p>
-        No se pudo generar el enlace de pago. Conserva tu folio y contacta a soporte.
-      </p>
-    )}
+  <a
+    href={paymentUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={styles.peyPaymentButton}
+  >
+    <span className={styles.peyPaymentButtonMain}>
+      Continuar al pago
+    </span>
+    <span className={styles.peyPaymentButtonSub}>
+      PAGO CON pey + CoDi
+    </span>
+    <span className={styles.peyPaymentButtonArrow}>↗</span>
+  </a>
+) : (
+  <p>
+    No se pudo generar el enlace de pago. Conserva tu folio y contacta a soporte.
+  </p>
+)}
 
     <button
       type="button"
