@@ -511,15 +511,34 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
         ))}
       </div>
 
-      {mensajeApartado && (
-        <div className={styles.reservationNotice} role="status">
-          <p>{mensajeApartado}</p>
-          <button type="button" onClick={() => setMensajeApartado("")} aria-label="Cerrar aviso">
-            ×
-          </button>
-        </div>
-      )}
+   {mensajeApartado && (
+  <div className={styles.reservationNotice} role="status">
+    <p>{mensajeApartado}</p>
 
+    {paymentUrl ? (
+      <a
+        href={paymentUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.reserveButton}
+      >
+        Continuar al pago con Pey
+      </a>
+    ) : (
+      <p>
+        No se pudo generar el enlace de pago. Conserva tu folio y contacta a soporte.
+      </p>
+    )}
+
+    <button
+      type="button"
+      onClick={() => setMensajeApartado("")}
+      aria-label="Cerrar aviso"
+    >
+      ×
+    </button>
+  </div>
+)}
       {obraSeleccionada && (
         <div
           className={styles.modalBackdrop}
