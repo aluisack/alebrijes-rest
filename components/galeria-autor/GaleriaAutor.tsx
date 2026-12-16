@@ -16,39 +16,39 @@ const IMAGES = [
 const SCENES = [
   {
     label: "EL SABOR DE OAXACA",
-    tag: "Una experiencia entre arte y gastronomÃ­a",
+    tag: "Una experiencia entre arte y gastronom?a",
     title: <>OAXACA<br />SE VIVE<br />CON LOS SENTIDOS</>,
-    text: "Imagina una mesa oaxaqueÃ±a, los aromas de nuestra cocina y, frente a ti, una obra llena de color. Bienvenido a un encuentro entre tradiciÃ³n, sabor y creatividad.",
+    text: "Imagina una mesa oaxaqueña, los aromas de nuestra cocina y, frente a ti, una obra llena de color. Bienvenido a un encuentro entre tradición, sabor y creatividad.",
   },
   {
     label: "EL ARTE DEL COPAL",
-    tag: "01 â€” RaÃ­ces y creatividad",
+    tag: "01 ? Raíces y creatividad",
     title: <>CRIATURAS<br />DEL MONTE<br />SAGRADO</>,
-    text: "Los alebrijes nacen de la imaginaciÃ³n y del trabajo artesanal. Cada figura cuenta una historia y celebra la riqueza cultural de Oaxaca.",
+    text: "Los alebrijes nacen de la imaginación y del trabajo artesanal. Cada figura cuenta una historia y celebra la riqueza cultural de Oaxaca.",
   },
   {
-    label: "COCINA Y TRADICIÃ“N",
-    tag: "02 â€” Un encuentro de sabores",
+    label: "COCINA Y TRADICIÓN",
+    tag: "02 ? Un encuentro de sabores",
     title: <>MOLE NEGRO<br />Y MAGIA</>,
-    text: "El arte tambiÃ©n se disfruta alrededor de la mesa. Descubre la gastronomÃ­a oaxaqueÃ±a y los espacios que mantienen viva nuestra tradiciÃ³n.",
+    text: "El arte también se disfruta alrededor de la mesa. Descubre la gastronomía oaxaqueña y los espacios que mantienen viva nuestra tradición.",
   },
   {
     label: "COLORES DE OAXACA",
-    tag: "03 â€” El lenguaje del color",
-    title: <>EL COLOR<br />TAMBIÃ‰N<br />CUENTA HISTORIAS</>,
-    text: "Tonos intensos, formas inesperadas y criaturas fantÃ¡sticas. Una celebraciÃ³n visual inspirada en la naturaleza y la imaginaciÃ³n.",
+    tag: "03 ? El lenguaje del color",
+    title: <>EL COLOR<br />TAMBIÉN<br />CUENTA HISTORIAS</>,
+    text: "Tonos intensos, formas inesperadas y criaturas fantásticas. Una celebraci?n visual inspirada en la naturaleza y la imaginaci?n.",
   },
   {
     label: "UNA MESA LLENA DE MAGIA",
-    tag: "04 â€” Arte para contemplar",
+    tag: "04 ? Arte para contemplar",
     title: <>ARTE QUE<br />TRANSFORMA<br />ESPACIOS</>,
-    text: "Imagina una pintura original acompaÃ±ando tu restaurante, tu hogar o ese lugar especial. Cada obra puede convertirse en parte de tu historia.",
+    text: "Imagina una pintura original acompañando tu restaurante, tu hogar o ese lugar especial. Cada obra puede convertirse en parte de tu historia.",
   },
   {
     label: "ADQUIERE UNA OBRA",
-    tag: "05 â€” GalerÃ­a de autor",
+    tag: "05 ? Galería de autor",
     title: <>ENCUENTRA<br />TU OBRA<br />FAVORITA</>,
-    text: "Explora las piezas de autor y descubre cÃ³mo adquirir una obra. El arte oaxaqueÃ±o merece llegar a nuevos espacios y nuevas personas.",
+    text: "Explora las piezas de autor y descubre cómo adquirir una obra. El arte oaxaqueño merece llegar a nuevos espacios y nuevas personas.",
   },
 ];
 
@@ -289,7 +289,7 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
 }
 
     setMensajeApartado(
-      `Â¡Solicitud registrada! Anticipo pendiente: ${new Intl.NumberFormat(
+      `?Solicitud registrada! Anticipo pendiente: ${new Intl.NumberFormat(
         "es-MX",
         { style: "currency", currency: "MXN" }
       ).format(Number(data.apartado.anticipo))}. Tu folio es ${data.apartado.id}.`
@@ -347,7 +347,7 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
         <div
           className={styles.progress}
           role="progressbar"
-          aria-label="Progreso de la galerÃ­a"
+          aria-label="Progreso de la galer?a"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
@@ -360,7 +360,7 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
 
       <nav
         className={styles.dots}
-        aria-label="NavegaciÃ³n de escenas"
+        aria-label="Navegación de escenas"
       >
         {SCENES.map((scene, index) => (
           <a
@@ -389,7 +389,7 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
             : "Activar tema oscuro"
         }
       >
-        {theme === "dark" ? "â˜¼" : "â—"}
+        {theme === "dark" ? "\u2600" : "\u263E"}
       </button>
 
       <div className={styles.caption}>
@@ -428,11 +428,11 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
                     href={`#autor-${index + 1}`}
                     className={styles.next}
                   >
-                    Descubrir mÃ¡s â†’
+                    Descubrir más ?
                   </a>
                 ) : (
                   <a href="/" className={styles.next}>
-                    Explorar las piezas â†’
+                    Explorar las piezas ?
                   </a>
                 )}
               </div>
@@ -441,9 +441,9 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
             {index === SCENES.length - 1 && (
               <div className={styles.collection}>
                 <div className={styles.collectionHeading}>
-                  <p className={styles.tag}>COLECCIÃ“N EXCLUSIVA</p>
+                  <p className={styles.tag}>COLECCIÓN EXCLUSIVA</p>
                   <h2>OBRAS DE AUTOR</h2>
-                  <p>Arte inspirado en Oaxaca, creado para llevar color y tradiciÃ³n a nuevos espacios.</p>
+                  <p>Arte inspirado en Oaxaca, creado para llevar color y tradición a nuevos espacios.</p>
                 </div>
 
                 <div className={styles.collectionGrid}>
@@ -607,7 +607,7 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
               </label>
 
               <label>
-                Correo electrÃ³nico
+                Correo electrónico
                 <input
                   type="email"
                   autoComplete="email"
@@ -627,7 +627,7 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
                   maxLength={30}
                   value={telefonoComprador}
                   onChange={(event) => setTelefonoComprador(event.target.value)}
-                  placeholder="Tu nÃºmero de contacto"
+                  placeholder="Tu número de contacto"
                 />
               </label>
 
@@ -644,8 +644,8 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
               </button>
 
               <p className={styles.paymentDisclaimer}>
-                Esta solicitud no realiza ningÃºn cobro. El apartado quedarÃ¡ pendiente
-                de pago y recibirÃ¡s las instrucciones para cubrir el anticipo.
+                Esta solicitud no realiza ningún cobro. El apartado quedará pendiente
+                de pago y recibirás las instrucciones para cubrir el anticipo.
               </p>
             </form>
           </section>
