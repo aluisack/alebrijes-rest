@@ -16,37 +16,37 @@ const IMAGES = [
 const SCENES = [
   {
     label: "EL SABOR DE OAXACA",
-    tag: "Una experiencia entre arte y gastronom?a",
+    tag: "Una experiencia entre arte y gastronomía",
     title: <>OAXACA<br />SE VIVE<br />CON LOS SENTIDOS</>,
     text: "Imagina una mesa oaxaqueña, los aromas de nuestra cocina y, frente a ti, una obra llena de color. Bienvenido a un encuentro entre tradición, sabor y creatividad.",
   },
   {
     label: "EL ARTE DEL COPAL",
-    tag: "01 ? Raíces y creatividad",
+    tag: "01  Raíces y creatividad",
     title: <>CRIATURAS<br />DEL MONTE<br />SAGRADO</>,
     text: "Los alebrijes nacen de la imaginación y del trabajo artesanal. Cada figura cuenta una historia y celebra la riqueza cultural de Oaxaca.",
   },
   {
     label: "COCINA Y TRADICIÓN",
-    tag: "02 ? Un encuentro de sabores",
+    tag: "02  Un encuentro de sabores",
     title: <>MOLE NEGRO<br />Y MAGIA</>,
     text: "El arte también se disfruta alrededor de la mesa. Descubre la gastronomía oaxaqueña y los espacios que mantienen viva nuestra tradición.",
   },
   {
     label: "COLORES DE OAXACA",
-    tag: "03 ? El lenguaje del color",
+    tag: "03  El lenguaje del color",
     title: <>EL COLOR<br />TAMBIÉN<br />CUENTA HISTORIAS</>,
-    text: "Tonos intensos, formas inesperadas y criaturas fantásticas. Una celebraci?n visual inspirada en la naturaleza y la imaginaci?n.",
+    text: "Tonos intensos, formas inesperadas y criaturas fantásticas. Una celebración visual inspirada en la naturaleza y la imaginación.",
   },
   {
     label: "UNA MESA LLENA DE MAGIA",
-    tag: "04 ? Arte para contemplar",
+    tag: "04  Arte para contemplar",
     title: <>ARTE QUE<br />TRANSFORMA<br />ESPACIOS</>,
     text: "Imagina una pintura original acompañando tu restaurante, tu hogar o ese lugar especial. Cada obra puede convertirse en parte de tu historia.",
   },
   {
     label: "ADQUIERE UNA OBRA",
-    tag: "05 ? Galería de autor",
+    tag: "05  Galería de autor",
     title: <>ENCUENTRA<br />TU OBRA<br />FAVORITA</>,
     text: "Explora las piezas de autor y descubre cómo adquirir una obra. El arte oaxaqueño merece llegar a nuevos espacios y nuevas personas.",
   },
@@ -289,7 +289,7 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
 }
 
     setMensajeApartado(
-      `?Solicitud registrada! Anticipo pendiente: ${new Intl.NumberFormat(
+      `¡Solicitud registrada! Anticipo pendiente: ${new Intl.NumberFormat(
         "es-MX",
         { style: "currency", currency: "MXN" }
       ).format(Number(data.apartado.anticipo))}. Tu folio es ${data.apartado.id}.`
@@ -428,11 +428,11 @@ if (paymentResponse.ok && paymentData.paymentUrl) {
                     href={`#autor-${index + 1}`}
                     className={styles.next}
                   >
-                    Descubrir más ?
+                    Descubrir más 
                   </a>
                 ) : (
                   <a href="/" className={styles.next}>
-                    Explorar las piezas ?
+                    Explorar las piezas 
                   </a>
                 )}
               </div>
